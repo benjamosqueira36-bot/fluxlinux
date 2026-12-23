@@ -51,6 +51,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
@@ -162,6 +163,8 @@ public class MainActivity extends AppCompatActivity {
         int modeValue = Integer.parseInt(prefs.touchMode.get()) - 1;
         if (modeValue > 2)
             prefs.touchMode.put("1");
+
+        NexusMode.init(this, TouchInputHandler.isExternalInputConnected());
 
         oldFullscreen = prefs.fullscreen.get();
         oldHideCutout = prefs.hideCutout.get();
@@ -755,10 +758,43 @@ public class MainActivity extends AppCompatActivity {
 
         if (backBtn != null)
             backBtn.setOnTouchListener(dragY);
+        View modeBtn = findViewById(R.id.nexus_mode_button);
+        if (modeBtn != null) {
+            modeBtn.setOnClickListener(v -> {
+                NexusMode.set(this, !NexusMode.isTablet(this));
+                onNexusModeChanged();
+            });
+            modeBtn.setOnTouchListener(dragY);
+            updateNexusModeButton();
+        }
         if (kbdBtn != null)
             kbdBtn.setOnTouchListener(dragY);
         // Drag from padding/gap between buttons too.
         cluster.setOnTouchListener(dragY);
+    }
+
+    /** The button shows the mode it switches to. */
+    private void updateNexusModeButton() {
+        ImageButton button = findViewById(R.id.nexus_mode_button);
+        if (button == null)
+            return;
+        boolean tablet = NexusMode.isTablet(this);
+        button.setImageResource(tablet ? R.drawable.ic_nexus_pc : R.drawable.ic_nexus_tablet);
+        button.setContentDescription(getString(tablet ? R.string.nexus_switch_to_pc : R.string.nexus_switch_to_tablet));
+    }
+
+    private void onNexusModeChanged() {
+        updateNexusModeButton();
+        onPreferencesChanged("");
+        Toast.makeText(this, NexusMode.isTablet(this) ? R.string.nexus_tablet_on : R.string.nexus_pc_on, Toast.LENGTH_SHORT).show();
+    }
+
+    /** Called when input devices change; follows a keyboard or mouse being connected or removed. */
+    public void onExternalInputChanged(boolean connected) {
+        runOnUiThread(() -> {
+            if (NexusMode.onExternalInput(this, connected))
+                onNexusModeChanged();
+        });
     }
 
     /** Toggle soft keyboard specifically for the X11 chrome button on LorieView. */
@@ -786,7 +822,7 @@ public class MainActivity extends AppCompatActivity {
     /** Return to FluxLinux host MainActivity; leave X session running. */
     public void goToNativeCodeHome() {
         try {
-            Intent intent = new Intent(this, Class.forName(getPackageName() + ".MainActivity"));
+            Intent intent = new Intent(this, Class.forName("com.ivarna.fluxlinux.MainActivity") /* same class in both flavors */);
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             intent.putExtra("EXTRA_TARGET_PAGE", "home");
             intent.putExtra("target_page", "home");

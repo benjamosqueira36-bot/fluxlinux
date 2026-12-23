@@ -263,6 +263,18 @@ public class TouchInputHandler {
         android.util.Log.d("DEVICES", "external keyboard connected " + externalKeyboardAvailable.get());
         MainActivity.getInstance().getLorieView().requestStylusEnabled(stylusAvailable.get());
         MainActivity.getInstance().setExternalKeyboardConnected(externalKeyboardAvailable.get());
+        MainActivity.getInstance().onExternalInputChanged(isExternalInputConnected());
+    }
+
+    /** An external keyboard, mouse or touchpad is connected. A pen does not count. */
+    public static boolean isExternalInputConnected() {
+        return Arrays.stream(InputDevice.getDeviceIds())
+                .mapToObj(InputDevice::getDevice)
+                .filter(Objects::nonNull)
+                .filter(d -> !d.isVirtual() && isExternal(d) && !d.supportsSource(InputDevice.SOURCE_STYLUS))
+                .anyMatch(d -> d.supportsSource(InputDevice.SOURCE_MOUSE)
+                        || d.supportsSource(InputDevice.SOURCE_TOUCHPAD)
+                        || (d.supportsSource(InputDevice.SOURCE_KEYBOARD) && d.getKeyboardType() == InputDevice.KEYBOARD_TYPE_ALPHABETIC));
     }
 
     boolean isDexEvent(MotionEvent event) {

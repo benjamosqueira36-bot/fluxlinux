@@ -181,6 +181,21 @@ case "$GPU_MODE" in
 esac
 echo "FluxLinux: Guest GPU mode=$GPU_MODE"
 
+# NEXUS tablet/PC mode: autostart the mode script in the XFCE session.
+if [ -r "$TERMUX_HOME/nexus_moded.sh" ] && [ "$DISTRO" != "termux" ]; then
+  mkdir -p "$ROOTFS/usr/local/lib/fluxlinux" "$ROOTFS/etc/xdg/autostart"
+  cp -f "$TERMUX_HOME/nexus_moded.sh" "$ROOTFS/usr/local/lib/fluxlinux/nexus_moded.sh"
+  chmod 755 "$ROOTFS/usr/local/lib/fluxlinux/nexus_moded.sh"
+  cat > "$ROOTFS/etc/xdg/autostart/nexus-mode.desktop" << "NEXUS_EOF"
+[Desktop Entry]
+Type=Application
+Name=NEXUS tablet/PC mode
+Exec=/bin/sh /usr/local/lib/fluxlinux/nexus_moded.sh
+OnlyShowIn=XFCE;
+NoDisplay=true
+NEXUS_EOF
+fi
+
 # Launch XFCE in proot — propagate guest exit code (never force exit 0)
 GUEST_RC=0
 if [ "$DISTRO" = "termux" ]; then
@@ -321,6 +336,12 @@ exit 127
 BWRAP_EOF
     fi
     chmod 755 /usr/bin/bwrap /usr/bin/bubblewrap 2>/dev/null || true
+    # NEXUS: tools that maximize new windows in tablet mode (Debian/Ubuntu, once, in background).
+    if [ "$FLUX_DESKTOP" = xfce4 ] && command -v apt-get >/dev/null 2>&1; then
+      if ! command -v wmctrl >/dev/null 2>&1 || ! command -v xprop >/dev/null 2>&1; then
+        ( apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends wmctrl x11-utils ) >/tmp/nexus-install.log 2>&1 &
+      fi
+    fi
     # Use bash login shell for GUI (avoid zshrc noise); fall back to sh.
     FLUX_DE_CMD=startxfce4
     FLUX_KDE_ENV=

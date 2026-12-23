@@ -85,6 +85,7 @@ object HostScriptDeployer {
         ),
         // Shared glibc-guest helpers (Fedora / Void / openSUSE)
         HostScript("flux_guest_common.sh", "scripts/common/setup/flux_guest_common.sh"),
+        HostScript("nexus_moded.sh", "scripts/common/setup/nexus_moded.sh", required = false),
         HostScript("flux_gpu_common.sh", "scripts/common/setup/flux_gpu_common.sh"),
         HostScript(
             "setup_customization_xfce.sh",
