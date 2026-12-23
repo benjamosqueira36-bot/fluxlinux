@@ -1,0 +1,60 @@
+12-23 04:26:23.970   837   871 V WindowManagerShell: Transition requested: android.os.BinderProxy@4f2a9da TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.ivarna.fluxlinux/com.termux.x11.MainActivity } baseActivity=ComponentInfo{com.ivarna.fluxlinux/com.termux.x11.MainActivity} topActivity=ComponentInfo{com.ivarna.fluxlinux/com.termux.x11.MainActivity} origActivity=null realActivity=ComponentInfo{com.ivarna.fluxlinux/com.termux.x11.MainActivity} numActivities=1 lastActiveTime=62007 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@3aeee0b} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{584e4e8 com.termux.x11.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 04:26:23.974   520  2527 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.ivarna.fluxlinux/com.termux.x11.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-23 04:26:24.097   520   550 I ActivityManager: Start proc 4396:com.ivarna.fluxlinux/u0a192 for next-top-activity {com.ivarna.fluxlinux/com.termux.x11.MainActivity}
+12-23 04:26:24.532   520   539 V WindowManager: Sent Transition #6 createdAt=12-23 04:26:23.924 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.ivarna.fluxlinux/com.termux.x11.MainActivity } baseActivity=ComponentInfo{com.ivarna.fluxlinux/com.termux.x11.MainActivity} topActivity=ComponentInfo{com.ivarna.fluxlinux/com.termux.x11.MainActivity} origActivity=null realActivity=ComponentInfo{com.ivarna.fluxlinux/com.termux.x11.MainActivity} numActivities=1 lastActiveTime=62007 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{44c258 Task{634c808 #8 type=standard A=10192:com.ivarna.fluxlinux}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{88dbfb1 com.termux.x11.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 04:26:24.577   837   871 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@4d4e014, appThread = android.app.IApplicationThread$Stub$Proxy@e61b0bd, debugName = QuickstepLaunchHome }}
+12-23 04:26:25.912   520  2134 D CoreBackPreview: Window{ded759 u0 com.ivarna.fluxlinux/com.termux.x11.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@38390db, mPriority=0, mIsAnimationCallback=false}
+12-23 04:26:27.431  4396  4475 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[MainActivity]#1) as ready
+12-23 04:26:27.432  4396  4475 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[MainActivity]#2) as ready
+12-23 04:26:27.445   520   539 I ActivityTaskManager: Displayed com.ivarna.fluxlinux/com.termux.x11.MainActivity for user 0: +3s538ms
+12-23 04:26:38.817  4751  4751 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 04:26:38.821  4751  4751 I AndroidRuntime: Using default boot image
+12-23 04:26:38.821  4751  4751 I AndroidRuntime: Leaving lock profiling enabled
+12-23 04:26:38.954  4751  4751 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-23 04:26:40.134  4751  4751 D AndroidRuntime: Shutting down VM
+12-23 04:26:43.570  4878  4878 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 04:26:43.574  4878  4878 I AndroidRuntime: Using default boot image
+12-23 04:26:43.574  4878  4878 I AndroidRuntime: Leaving lock profiling enabled
+12-23 04:26:43.651  4878  4878 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-23 04:26:44.866  4878  4878 D AndroidRuntime: Shutting down VM
+12-23 04:26:50.377  5018  5018 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 04:26:50.389  5018  5018 I AndroidRuntime: Using default boot image
+12-23 04:26:50.389  5018  5018 I AndroidRuntime: Leaving lock profiling enabled
+12-23 04:26:50.547  5018  5018 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-23 04:26:51.881  5018  5018 D AndroidRuntime: Shutting down VM
+12-23 04:26:54.370  1084  1084 I ActivityThread: Schedule relaunch activity: com.google.android.apps.nexuslauncher.NexusLauncherActivity
+12-23 04:26:54.384   520  2506 D CoreBackPreview: Window{38d10b5 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}: Setting back callback null
+12-23 04:26:54.401   520  2506 W InputManager-JNI: Input channel object '38d10b5 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity (client)' was disposed without first being removed with the input manager!
+12-23 04:26:54.621   520   906 D CoreBackPreview: Window{7ccb740 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@37061ed, mPriority=0, mIsAnimationCallback=false}
+12-23 04:26:54.626  1084  1084 D b/254119092: Set mActivity=com.google.android.apps.nexuslauncher.NexusLauncherActivity@bdc50a0
+12-23 04:26:54.652  1084  1084 D MainContentCaptureSession: handleScheduleFlush(act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=1 (WAITING_FOR_SERVER), disabled=false], reason=FORCE_FLUSH): not a timeout reason because mDirectServiceInterface is not ready yet
+12-23 04:26:54.653   520  1869 I ActivityTaskManager: Activity reported stop, but no longer stopping: ActivityRecord{23b652a u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} STOPPED
+12-23 04:26:54.697   520  1224 W InputManager-JNI: Input channel object '7bb1b70 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity (client)' was disposed without first being removed with the input manager!
+12-23 04:26:54.720   520  1869 D CoreBackPreview: Window{310b1ff u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c86f1b, mPriority=0, mIsAnimationCallback=false}
+12-23 04:26:58.954  1084  1084 I ActivityThread: Schedule relaunch activity: com.google.android.apps.nexuslauncher.NexusLauncherActivity
+12-23 04:26:58.976   520  2138 D CoreBackPreview: Window{7ccb740 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}: Setting back callback null
+12-23 04:26:58.986   520  2515 W InputManager-JNI: Input channel object '7ccb740 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity (client)' was disposed without first being removed with the input manager!
+12-23 04:26:59.234   520  2138 D CoreBackPreview: Window{ad6d548 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@dc10560, mPriority=0, mIsAnimationCallback=false}
+12-23 04:26:59.241  1084  1084 D MainContentCaptureSession: Destroying session (ctx=com.google.android.apps.nexuslauncher.NexusLauncherActivity@bdc50a0, id=-1021936309) with 0 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false]
+12-23 04:26:59.243  1084  1084 D b/254119092: Set mActivity=com.google.android.apps.nexuslauncher.NexusLauncherActivity@6fbe53c
+12-23 04:26:59.257   520  1868 I ActivityTaskManager: Activity reported stop, but no longer stopping: ActivityRecord{23b652a u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} STOPPED
+12-23 04:26:59.304   520  1868 W InputManager-JNI: Input channel object '310b1ff com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity (client)' was disposed without first being removed with the input manager!
+12-23 04:26:59.320   520  2138 D CoreBackPreview: Window{ecee9a u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@614c1a7, mPriority=0, mIsAnimationCallback=false}
+12-23 04:26:59.430  5271  5271 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 04:26:59.435  5271  5271 I AndroidRuntime: Using default boot image
+12-23 04:26:59.435  5271  5271 I AndroidRuntime: Leaving lock profiling enabled
+12-23 04:26:59.562  5271  5271 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-23 04:27:00.634  5271  5271 D AndroidRuntime: Shutting down VM
+12-23 04:27:01.714  4396  4446 W Nexus   : FIFO: open failed: EACCES (Permission denied)
+12-23 04:27:05.146  5576  5576 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 04:27:05.150  5576  5576 I AndroidRuntime: Using default boot image
+12-23 04:27:05.150  5576  5576 I AndroidRuntime: Leaving lock profiling enabled
+12-23 04:27:05.227  5576  5576 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-23 04:27:06.260  5576  5576 D AndroidRuntime: Shutting down VM
+12-23 04:27:10.674  5763  5763 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 04:27:10.678  5763  5763 I AndroidRuntime: Using default boot image
+12-23 04:27:10.678  5763  5763 I AndroidRuntime: Leaving lock profiling enabled
+12-23 04:27:10.754  5763  5763 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-23 04:27:11.776  5763  5763 D AndroidRuntime: Shutting down VM
+Physical density: 320
+Physical size: 2560x1600

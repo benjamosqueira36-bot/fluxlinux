@@ -1,0 +1,13 @@
+total 52
+drwxrwxrwx 2 u0_a192 u0_a192 u:object_r:app_data_file:s0                      4096 2026-12-23 04:27 .
+drwxrwxrwx 4 u0_a192 u0_a192 u:object_r:app_data_file:s0                      4096 2026-12-23 04:26 ..
+-rw-rw-rw- 1 root    root    u:object_r:app_data_file:s0                         0 2026-12-23 04:26 cmdlog
+-rw-rw-rw- 1 u0_a192 u0_a192 u:object_r:app_data_file:s0:c192,c256,c512,c768   432 2026-12-23 04:26 nexus-apps.tsv
+prw-rw-rw- 1 u0_a192 u0_a192 u:object_r:app_data_file:s0                         0 2026-12-23 04:26 nexus-cmd
+-rw-r--r-- 1 u0_a192 u0_a192 u:object_r:app_data_file:s0:c192,c256,c512,c768    16 2026-12-23 04:27 nexus-mode
+-rw------- 1 u0_a192 u0_a192 u:object_r:app_data_file:s0:c192,c256,c512,c768     9 2026-12-23 04:27 nexus-queue
+-rw-rw-rw- 1 root    root    u:object_r:app_data_file:s0:c192,c256,c512,c768    86 2026-12-23 04:26 nexus-windows.tsv
+12-23 04:26:25.536  4396  4396 W Thread-2: type=1400 audit(0.0:12): avc:  denied  { getattr } for  path="/dev/pmsg0" dev="tmpfs" ino=450 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:pmsg_device:s0 tclass=chr_file permissive=0 app=com.ivarna.fluxlinux
+12-23 04:27:01.708  4396  4396 W DefaultDispatch: type=1400 audit(0.0:33): avc:  denied  { write } for  name="nexus-cmd" dev="dm-40" ino=139659 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:app_data_file:s0 tclass=fifo_file permissive=0 app=com.ivarna.fluxlinux
+max 0x02
+prw-rw-rw- 1 u0_a192 u0_a192 u:object_r:app_data_file:s0  0 2026-12-23 04:27 /data/data/com.ivarna.fluxlinux/files/usr/tmp/f2
