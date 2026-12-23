@@ -1,0 +1,39 @@
+name: NEXUS old APK check
+
+on:
+  push:
+    branches: [nexus-check]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: curl -fsSL -o NEXUS.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/nexus-0.1.1/NEXUS.apk"
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Test the first start in an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_tablet
+          ram-size: 4096M
+          disk-size: 8G
+          disable-animations: true
+          script: ./scripts/nexus_emulator_test.sh NEXUS.apk com.zenithblue.fluxlinux
+
