@@ -248,6 +248,7 @@ dependencies {
 
     // Embedded Termux:X11 (cloned + integrated directly, same-package rendering)
     implementation(project(":termux-x11"))
+    implementation("androidx.appcompat:appcompat:1.6.1") // supertype of its MainActivity
 
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
