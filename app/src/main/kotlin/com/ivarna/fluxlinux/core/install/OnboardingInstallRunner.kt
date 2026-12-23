@@ -242,12 +242,26 @@ class OnboardingInstallRunner(private val ctx: Context) {
         // Never exec $PREFIX/bin/* as argv0 — W^X (targetSdk 36) only allows
         // nativeLibraryDir (libbash.so / libproot.so). stdbuf lives under PREFIX
         // and fails with EACCES (error 13). Stream lines as the pipe delivers them.
+        // apt prints how many packages it will install, then two lines for each one.
+        var aptTotal = 0
+        var aptDone = 0
+        var aptFraction = 0f
         val (exitInstall, _) = ShellCommandRunner.runCaptureExit(
             appCtx,
             arrayOf(bash, installScript, profile.prootName, setupB64),
             env,
             processHolder = activeProcess,
             onLine = { line ->
+                Regex("(\\d+) (?:newly installed|to install)", RegexOption.IGNORE_CASE).find(line)?.let {
+                    aptTotal += (it.groupValues[1].toIntOrNull() ?: 0) * 2
+                }
+                if (line.startsWith("Unpacking ") || line.startsWith("Setting up ")) {
+                    aptDone++
+                    if (aptTotal > 0 && !isStale(gen)) {
+                        aptFraction = maxOf(aptFraction, (aptDone.toFloat() / aptTotal).coerceAtMost(0.97f))
+                        updateFraction(phases, rootfsIdx, aptFraction, onProgress, line)
+                    }
+                }
                 if (!isStale(gen) && line.isNotBlank()) log(phases, rootfsIdx, onProgress, line)
             }
         )

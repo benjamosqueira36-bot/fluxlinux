@@ -121,6 +121,12 @@ if { [ ! -f "$APP_LIB_DIR/libXlorie.so" ] || [ "$TERMUX_X11_APK_PATH" -nt "$APP_
     echo "FluxLinux: [WARN] libXlorie.so extraction failed"
 fi
 
+# The X server tests the GPU at start and falls back to legacy drawing by itself, so
+# force that slow path only when the user asked for it in the NEXUS quick panel.
+NEXUS_DRAW=""
+[ -e "$TERMUX_HOME/.nexus-legacy-drawing" ] && NEXUS_DRAW="-legacy-drawing"
+echo "FluxLinux: drawing ${NEXUS_DRAW:-accelerated}"
+
 # Launch the X server via app_process
 # CLEAR LD_LIBRARY_PATH — setting it to Termux libs breaks system linker (libunwindstack.so)
 # CmdEntryPoint finds libXlorie.so via ClassLoader resource lookup inside our APK
@@ -130,7 +136,7 @@ TERMUX_X11_APK_PATH="$TERMUX_X11_APK_PATH" \
 TERMUX_X11_OVERRIDE_PACKAGE="$PKG" \
 LANG=en_US.UTF-8 \
 /system/bin/app_process / \
-  --nice-name="termux-x11" com.termux.x11.Loader :0 -legacy-drawing &
+  --nice-name="termux-x11" com.termux.x11.Loader :0 $NEXUS_DRAW &
 XSERVER_PID=$!
 # Wait up to 15s for the X socket; ready marker only once it exists and the server lives.
 _i=0
@@ -186,6 +192,12 @@ if [ -r "$TERMUX_HOME/nexus_moded.sh" ] && [ "$DISTRO" != "termux" ]; then
   mkdir -p "$ROOTFS/usr/local/lib/fluxlinux" "$ROOTFS/etc/xdg/autostart"
   cp -f "$TERMUX_HOME/nexus_moded.sh" "$ROOTFS/usr/local/lib/fluxlinux/nexus_moded.sh"
   chmod 755 "$ROOTFS/usr/local/lib/fluxlinux/nexus_moded.sh"
+  if [ -r "$TERMUX_HOME/nexus-lago.jpg" ]; then
+    mkdir -p "$ROOTFS/usr/share/backgrounds"
+    cp -f "$TERMUX_HOME/nexus-lago.jpg" "$ROOTFS/usr/share/backgrounds/nexus-lago.jpg"
+    chmod 644 "$ROOTFS/usr/share/backgrounds/nexus-lago.jpg"
+  fi
+  rm -f "$TERMUX_PREFIX/tmp/nexus-cmd" "$TERMUX_PREFIX/tmp/nexus-windows.tsv"
   cat > "$ROOTFS/etc/xdg/autostart/nexus-mode.desktop" << "NEXUS_EOF"
 [Desktop Entry]
 Type=Application
@@ -194,6 +206,15 @@ Exec=/bin/sh /usr/local/lib/fluxlinux/nexus_moded.sh
 OnlyShowIn=XFCE;
 NoDisplay=true
 NEXUS_EOF
+  # Background services that do nothing useful inside Android and slow the session down.
+  for _s in light-locker xscreensaver xfce4-screensaver xfce4-power-manager nm-applet blueman \
+    print-applet geoclue-demo-agent org.gnome.Evolution-alarm-notify at-spi-dbus-bus \
+    gnome-keyring-ssh gnome-keyring-pkcs11 gnome-keyring-secrets tracker-miner-fs-3 xiccd polkit-gnome-authentication-agent-1; do
+    [ -e "$ROOTFS/etc/xdg/autostart/$_s.desktop" ] || continue
+    mkdir -p "$ROOTFS/home/flux/.config/autostart"
+    [ -e "$ROOTFS/home/flux/.config/autostart/$_s.desktop" ] ||
+      printf '[Desktop Entry]\nType=Application\nName=%s\nHidden=true\n' "$_s" >"$ROOTFS/home/flux/.config/autostart/$_s.desktop"
+  done
 fi
 
 # Launch XFCE in proot — propagate guest exit code (never force exit 0)
@@ -336,10 +357,10 @@ exit 127
 BWRAP_EOF
     fi
     chmod 755 /usr/bin/bwrap /usr/bin/bubblewrap 2>/dev/null || true
-    # NEXUS: tools that maximize new windows in tablet mode (Debian/Ubuntu, once, in background).
+    # NEXUS: tools that list, split and maximize windows (Debian/Ubuntu, once, in background).
     if [ "$FLUX_DESKTOP" = xfce4 ] && command -v apt-get >/dev/null 2>&1; then
-      if ! command -v wmctrl >/dev/null 2>&1 || ! command -v xprop >/dev/null 2>&1; then
-        ( apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends wmctrl x11-utils ) >/tmp/nexus-install.log 2>&1 &
+      if ! command -v wmctrl >/dev/null 2>&1 || ! command -v xdotool >/dev/null 2>&1 || ! command -v xprop >/dev/null 2>&1; then
+        ( apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends wmctrl xdotool x11-utils procps ) >/tmp/nexus-install.log 2>&1 &
       fi
     fi
     # Use bash login shell for GUI (avoid zshrc noise); fall back to sh.
@@ -414,6 +435,7 @@ KDE_EOF
         export GDK_DEBUG=no-glycin
       fi
       export GSK_RENDERER=cairo
+      export NO_AT_BRIDGE=1 GTK_A11Y=none
       if [ -r /usr/local/lib/fluxlinux/apply_gpu_env.sh ]; then
         . /usr/local/lib/fluxlinux/apply_gpu_env.sh
         flux_gpu_apply_runtime

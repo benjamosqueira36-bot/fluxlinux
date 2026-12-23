@@ -16,6 +16,11 @@
     <queries>
         <package android:name="com.termux" />
         <package android:name="com.termux.x11" />
+        <!-- The NEXUS launcher lists the tablet's apps. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application

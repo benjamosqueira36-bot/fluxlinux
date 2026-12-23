@@ -13,17 +13,19 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * NEXUS tablet/PC mode. Tablet: direct touch and a larger desktop scale. PC: touchpad pointer
- * and a normal scale. Each mode remembers the scale the user last chose in it. The guest script
- * nexus_moded.sh reads the mode file and adapts XFCE.
+ * and a normal scale. The guest script nexus_moded.sh reads the mode file and adapts XFCE.
+ *
+ * Sharp quality draws near the panel's resolution with GTK at 2x; smooth draws a quarter of the
+ * pixels with GTK at 1x. Both give the same size on screen.
  */
 @SuppressLint("ApplySharedPref")
-final class NexusMode {
-    static final String TABLET = "tablet";
-    static final String PC = "pc";
-
+public final class NexusMode {
     private static final String KEY_MODE = "nexusMode";
     private static final String KEY_EXTERNAL = "nexusExternalInput";
-    private static final String KEY_SCALE = "nexusScale_";
+    private static final String KEY_SMOOTH = "nexusSmooth";
+    private static final String KEY_CLASSIC = "nexusClassic";
+    private static final String KEY_UI_VERSION = "nexusUiVersion";
+    private static final int UI_VERSION = 2;
 
     private NexusMode() {}
 
@@ -31,23 +33,35 @@ final class NexusMode {
         return PreferenceManager.getDefaultSharedPreferences(c.getApplicationContext());
     }
 
-    static boolean isTablet(Context c) {
-        return !PC.equals(sp(c).getString(KEY_MODE, TABLET));
+    public static boolean isTablet(Context c) {
+        return !"pc".equals(sp(c).getString(KEY_MODE, "tablet"));
+    }
+
+    public static boolean isSmooth(Context c) {
+        return sp(c).getBoolean(KEY_SMOOTH, true);
+    }
+
+    /** Classic: the plain XFCE panel, without the NEXUS interface. */
+    public static boolean isClassic(Context c) {
+        return sp(c).getBoolean(KEY_CLASSIC, false);
     }
 
     /** First run: choose the mode from the connected devices. Later runs: republish the saved mode. */
     static void init(Context c, boolean externalInput) {
-        if (!sp(c).contains(KEY_MODE)) {
-            sp(c).edit().putBoolean(KEY_EXTERNAL, externalInput).commit();
-            set(c, !externalInput);
+        SharedPreferences p = sp(c);
+        if (p.getInt(KEY_UI_VERSION, 0) < UI_VERSION) {
+            boolean first = !p.contains(KEY_MODE);
+            p.edit().putInt(KEY_UI_VERSION, UI_VERSION).putBoolean("fullscreen", true)
+                    .putBoolean("hideCutout", true).putBoolean(KEY_EXTERNAL, externalInput).commit();
+            set(c, first ? !externalInput : isTablet(c));
         } else if (!onExternalInput(c, externalInput)) {
-            publish(c, isTablet(c));
+            publish(c);
         }
     }
 
     /**
      * Follow a keyboard or mouse being plugged in or removed. Only a change counts, so a mode
-     * chosen with the button stays until the next change.
+     * chosen by hand stays until the next change.
      */
     static boolean onExternalInput(Context c, boolean connected) {
         SharedPreferences p = sp(c);
@@ -61,27 +75,37 @@ final class NexusMode {
     }
 
     static void set(Context c, boolean tablet) {
-        SharedPreferences p = sp(c);
-        SharedPreferences.Editor e = p.edit();
-        if (p.contains(KEY_MODE))
-            e.putInt(KEY_SCALE + (isTablet(c) ? TABLET : PC), p.getInt("displayScale", 120));
-        String mode = tablet ? TABLET : PC;
-        e.putString(KEY_MODE, mode)
+        boolean smooth = isSmooth(c);
+        int scale = tablet ? (smooth ? 210 : 105) : (smooth ? 180 : 100);
+        sp(c).edit().putString(KEY_MODE, tablet ? "tablet" : "pc")
                 .putString("displayResolutionMode", "scaled")
-                .putInt("displayScale", p.getInt(KEY_SCALE + mode, tablet ? 180 : 120))
+                .putString("displayFilteringMode", "bilinear")
+                .putInt("displayScale", scale)
                 .putString("touchMode", tablet ? "3" : "1") // 3 = direct touch, 1 = trackpad
                 .commit();
-        publish(c, tablet);
+        publish(c);
+    }
+
+    static void setSmooth(Context c, boolean smooth) {
+        sp(c).edit().putBoolean(KEY_SMOOTH, smooth).commit();
+        set(c, isTablet(c));
+    }
+
+    static void setClassic(Context c, boolean classic) {
+        sp(c).edit().putBoolean(KEY_CLASSIC, classic).commit();
+        publish(c);
     }
 
     /** $PREFIX/tmp is the guest's /tmp (proot-distro --shared-tmp). */
-    private static void publish(Context c, boolean tablet) {
+    private static void publish(Context c) {
         File dir = new File(c.getFilesDir(), "usr/tmp");
         if (!dir.isDirectory())
             return;
         File file = new File(dir, "nexus-mode");
+        String text = (isTablet(c) ? "tablet" : "pc") + (isSmooth(c) ? " smooth" : " sharp")
+                + (isClassic(c) ? " classic" : " shell") + "\n";
         try (FileOutputStream out = new FileOutputStream(file)) {
-            out.write(((tablet ? TABLET : PC) + "\n").getBytes(StandardCharsets.UTF_8));
+            out.write(text.getBytes(StandardCharsets.UTF_8));
         } catch (Exception e) {
             Log.w("NexusMode", "Could not write " + file, e);
         }

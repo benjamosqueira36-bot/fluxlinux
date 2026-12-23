@@ -179,7 +179,7 @@ public class MainActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                goToNativeCodeHome();
+                MainActivity.this.onBackPressed();
             }
         });
 
@@ -249,6 +249,8 @@ public class MainActivity extends AppCompatActivity {
             requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 0);
         }
 
+        requestHighestRefreshRate();
+        attachNexusShell();
         onReceiveConnection(getIntent());
         findViewById(android.R.id.content).addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> makeSureHelpersAreVisibleAndInScreenBounds());
     }
@@ -666,7 +668,9 @@ public class MainActivity extends AppCompatActivity {
                 (TermuxX11ExtraKeys.getExtraKeysInfo() == null ? 0 : TermuxX11ExtraKeys.getExtraKeysInfo().getMatrix().length));
         pager.setLayoutParams(layoutParams);
 
-        getLorieView().setContentInsets(0, 0, 0, prefs.adjustHeightForEK.get() && showNow ? layoutParams.height : 0);
+        boolean shell = nexusShell != null && !NexusMode.isClassic(this);
+        getLorieView().setContentInsets(0, shell ? nexusTop : 0, 0,
+                (prefs.adjustHeightForEK.get() && showNow ? layoutParams.height : 0) + (shell ? nexusBottom : 0));
         getLorieView().requestFocus();
     }
 
@@ -761,8 +765,11 @@ public class MainActivity extends AppCompatActivity {
         View modeBtn = findViewById(R.id.nexus_mode_button);
         if (modeBtn != null) {
             modeBtn.setOnClickListener(v -> {
-                NexusMode.set(this, !NexusMode.isTablet(this));
-                onNexusModeChanged();
+                // This button shows only in the classic interface: go back to NEXUS.
+                if (nexusShell != null)
+                    setNexusClassic(false);
+                else
+                    setNexusTablet(!NexusMode.isTablet(this));
             });
             modeBtn.setOnTouchListener(dragY);
             updateNexusModeButton();
@@ -783,8 +790,67 @@ public class MainActivity extends AppCompatActivity {
         button.setContentDescription(getString(tablet ? R.string.nexus_switch_to_pc : R.string.nexus_switch_to_tablet));
     }
 
+    private NexusShell nexusShell;
+    private int nexusTop, nexusBottom;
+
+    private void requestHighestRefreshRate() {
+        android.view.Display display = getWindowManager().getDefaultDisplay();
+        android.view.Display.Mode best = display.getMode();
+        for (android.view.Display.Mode m : display.getSupportedModes())
+            if (m.getPhysicalWidth() == best.getPhysicalWidth() && m.getPhysicalHeight() == best.getPhysicalHeight()
+                    && m.getRefreshRate() > best.getRefreshRate())
+                best = m;
+        android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+        lp.preferredDisplayModeId = best.getModeId();
+        getWindow().setAttributes(lp);
+    }
+
+    private void attachNexusShell() {
+        try {
+            nexusShell = (NexusShell) Class.forName(NexusShell.IMPLEMENTATION).getDeclaredConstructor().newInstance();
+            nexusShell.attach(this, frm);
+        } catch (Exception e) {
+            Log.e("MainActivity", "NEXUS interface unavailable", e);
+            nexusShell = null;
+        }
+        updateNexusChrome();
+    }
+
+    /** The classic side buttons show only without the NEXUS interface. */
+    private void updateNexusChrome() {
+        boolean classic = nexusShell == null || NexusMode.isClassic(this);
+        findViewById(R.id.chrome_cluster).setVisibility(classic ? View.VISIBLE : View.GONE);
+    }
+
+    /** Space, in pixels, that the NEXUS bars take from the X11 screen. */
+    public void setNexusInsets(int top, int bottom) {
+        if (nexusTop == top && nexusBottom == bottom)
+            return;
+        nexusTop = top;
+        nexusBottom = bottom;
+        setTerminalToolbarView();
+    }
+
+    public void setNexusTablet(boolean tablet) {
+        NexusMode.set(this, tablet);
+        onNexusModeChanged();
+    }
+
+    public void setNexusSmooth(boolean smooth) {
+        NexusMode.setSmooth(this, smooth);
+        onNexusModeChanged();
+    }
+
+    public void setNexusClassic(boolean classic) {
+        NexusMode.setClassic(this, classic);
+        onNexusModeChanged();
+    }
+
     private void onNexusModeChanged() {
         updateNexusModeButton();
+        updateNexusChrome();
+        if (nexusShell != null)
+            nexusShell.onModeChanged();
         onPreferencesChanged("");
         Toast.makeText(this, NexusMode.isTablet(this) ? R.string.nexus_tablet_on : R.string.nexus_pc_on, Toast.LENGTH_SHORT).show();
     }
@@ -949,6 +1015,8 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
+        if (nexusShell != null && !NexusMode.isClassic(this) && nexusShell.onBack())
+            return;
         goToNativeCodeHome();
     }
 
@@ -1006,6 +1074,8 @@ public class MainActivity extends AppCompatActivity {
             findViewById(R.id.mouse_buttons).setVisibility(prefs.showMouseHelper.get() && "1".equals(prefs.touchMode.get()) && connected ? View.VISIBLE : View.GONE);
             findViewById(R.id.stub).setVisibility(connected?View.INVISIBLE:View.VISIBLE);
             getLorieView().setVisibility(connected?View.VISIBLE:View.INVISIBLE);
+            if (nexusShell != null)
+                nexusShell.onConnectionChanged(connected);
 
             // We should recover connection in the case if file descriptor for some reason was broken...
             if (!connected)
