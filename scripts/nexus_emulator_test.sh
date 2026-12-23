@@ -6,7 +6,7 @@ APK=$1 PKG=$2
 adb root; sleep 5; adb wait-for-device
 adb shell getprop ro.product.cpu.abilist
 adb shell settings put global hide_error_dialogs 1
-adb install -g "$APK" || exit 1
+adb install --abi arm64-v8a -g "$APK" || exit 1
 adb logcat -c
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null
 sleep 15
