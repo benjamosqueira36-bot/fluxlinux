@@ -6,6 +6,7 @@ T=/data/data/$P/files/usr/tmp
 mkdir -p shots
 adb root; sleep 5; adb wait-for-device
 adb shell settings put global hide_error_dialogs 1
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb install --abi arm64-v8a -g "$1" || exit 1
 printf '%s\n' "thunar.desktop	Gestor de archivos Thunar	System;FileManager;	false" \
   "xfce4-terminal.desktop	Terminal de Xfce	System;TerminalEmulator;	false" \

@@ -93,7 +93,7 @@ import kotlin.math.roundToInt
 
 private val Amber = Color(0xFFFFB866)
 private val OnAmber = Color(0xFF1A1206)
-private val Card = Color(0xE0101A30)
+private val Card = Color(0xEB101A30)
 private val Tile = Color(0xFF24324F)
 private val Bar = Color(0xF20C1426)
 private val Muted = Color(0xFFC3CCDD)
@@ -120,7 +120,7 @@ fun NexusScreen(m: NexusModel) {
 
     val wallpaper = rememberAsset("nexus/lago.jpg")
     val blurred = rememberAsset("nexus/lago_blur.jpg")
-    val showHome = m.tablet && (m.home || !m.connected)
+    val showHome = m.tablet && (m.home || !(m.connected || m.ready))
 
     CompositionLocalProvider(LocalContentColor provides Color.White) {
         Box(Modifier.fillMaxSize()) {
