@@ -13,7 +13,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  host-test:
+    # Runs the packaged host binaries and setup_termux.sh natively on arm64.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 scripts/assemble_bootstrap.py --package-name com.ivarna.fluxlinux \
+            --list native/package-lists/termux-lib-ssot.txt --mode full >/dev/null
+          ./scripts/nexus_host_test.sh com.ivarna.fluxlinux
+
   build:
+    needs: host-test
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -63,31 +75,6 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs NEXUS.apk
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging NEXUS.apk | head -3
           ls -l NEXUS.apk
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: NEXUS-untested
-          path: NEXUS.apk
-          retention-days: 3
-          compression-level: 0
-
-      - name: Allow the emulator to use KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      - name: Test the first start in an emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_tablet
-          ram-size: 4096M
-          disk-size: 8G
-          disable-animations: true
-          script: ./scripts/nexus_emulator_test.sh NEXUS.apk com.ivarna.fluxlinux
 
       - name: Publish the APK
         env:
