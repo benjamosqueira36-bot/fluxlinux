@@ -616,7 +616,7 @@ private fun HostSetupPage(onBack: () -> Unit, onNext: () -> Unit) {
                 initializing = false
                 bootstrapDone = TerminalLauncher.isHostSetupDone(context)
                 statusText = if (bootstrapDone) "Host environment ready."
-                else "Setup failed — check device storage."
+                else "Falló la inicialización:\n" + (TerminalLauncher.lastHostError ?: "revisá el espacio libre")
             }
         )
     }
@@ -739,6 +739,10 @@ private fun HostSetupPage(onBack: () -> Unit, onNext: () -> Unit) {
                             )
                         }
                     } else if (!bootstrapDone) {
+                        if (statusText.isNotBlank()) {
+                            Text(text = statusText, fontSize = 12.sp, color = Color(0xFFFF8A80))
+                            Spacer(Modifier.height(10.dp))
+                        }
                         Text(
                             text = "Tap below to extract the core userland files and start the embedded runtime.",
                             fontSize = 12.5.sp,

@@ -45,7 +45,7 @@ jobs:
 
       - name: Assemble the host environment
         run: |
-          python3 scripts/assemble_bootstrap.py --package-name com.zenithblue.fluxlinux \
+          python3 scripts/assemble_bootstrap.py --package-name com.ivarna.fluxlinux \
             --list native/package-lists/termux-lib-ssot.txt --mode full
 
       - name: Build the APK
@@ -58,11 +58,29 @@ jobs:
           keyPassword=nexus-test
           EOP
           chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleZenithblueRelease
-          cp app/build/outputs/apk/zenithblue/release/*.apk NEXUS.apk
+          ./gradlew --no-daemon :app:assembleIvarnaRelease
+          cp app/build/outputs/apk/ivarna/release/*.apk NEXUS.apk
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs NEXUS.apk
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging NEXUS.apk | head -3
           ls -l NEXUS.apk
+
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Test the first start in an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_tablet
+          ram-size: 4096M
+          disk-size: 8G
+          disable-animations: true
+          script: ./scripts/nexus_emulator_test.sh NEXUS.apk com.ivarna.fluxlinux
 
       - name: Publish the APK
         env:

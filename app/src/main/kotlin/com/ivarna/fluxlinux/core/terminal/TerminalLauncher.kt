@@ -171,6 +171,10 @@ object TerminalLauncher {
         }
     }
 
+    /** Why the last host setup failed, for the setup screen. */
+    @Volatile
+    var lastHostError: String? = null
+
     /** Blocking variant (background thread only) used by tests / RootShell flows. */
     fun prepareHostBlocking(
         ctx: Context,
@@ -190,6 +194,7 @@ object TerminalLauncher {
             return false
         }
         if (!HostScriptDeployer.deployScripts(ctx)) {
+            lastHostError = "Could not copy the setup scripts"
             return false
         }
         if (!forceHostSetup && isHostSetupDone(ctx)) return true
@@ -206,10 +211,12 @@ object TerminalLauncher {
             )
             Log.i(TAG, "setup_termux exit=$exit\n$out")
             if (exit == 0) return true
+            lastHostError = "setup exit=$exit\n" + out.trim().lines().takeLast(6).joinToString("\n")
             marker.delete()
             Log.w(TAG, "setup_termux failed — host NOT ready (no destructive recovery)")
         } catch (e: Exception) {
             Log.w(TAG, "setup_termux run failed", e)
+            lastHostError = "setup: ${e.message}"
             marker.delete()
         }
         return false

@@ -146,6 +146,7 @@ object BootstrapInstaller {
             true
         } catch (e: Exception) {
             Log.e(TAG, "bootstrap extract failed", e)
+            TerminalLauncher.lastHostError = "Extract: ${e.message ?: e.javaClass.simpleName}"
             clearMarker(ctx)
             File(ctx.filesDir, TMP_DIR).deleteRecursively()
             false
