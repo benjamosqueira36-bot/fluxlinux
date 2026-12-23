@@ -5,6 +5,7 @@ set -u
 APK=$1 PKG=$2
 adb root; sleep 5; adb wait-for-device
 adb shell getprop ro.product.cpu.abilist
+adb shell settings put global hide_error_dialogs 1
 adb install -g "$APK" || exit 1
 adb logcat -c
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null
@@ -24,7 +25,8 @@ for n in re.findall(r"<node[^>]*>",sys.stdin.read()):
   echo "tap '$1' at $c"; adb shell input tap $c; sleep 4
 }
 MARK=/data/data/$PKG/files/home/.fluxlinux/setup_termux.done
-for i in $(seq 1 8); do
+for i in $(seq 1 15); do
+  tap "Wait"; tap "Close app"
   tap "Initialize Host" && break
   tap "Get Started" || tap "Continue" || tap "Next" || tap "Skip" || dump | grep -o 'text="[^"]\+"' | head -20
 done
@@ -36,6 +38,6 @@ for i in $(seq 1 40); do
 done
 sleep 3
 echo "=== host setup rc=$rc"
-adb logcat -d -s TerminalLauncher BootstrapInstaller HostScriptDeployer TermuxHostPaths AndroidRuntime linker | tail -60
+adb logcat -d -s TerminalLauncher BootstrapInstaller HostScriptDeployer TermuxHostPaths AndroidRuntime:E linker | tail -60
 echo "=== screen"; dump | grep -o 'text="[^"]\+"' | head -30
 exit $rc
