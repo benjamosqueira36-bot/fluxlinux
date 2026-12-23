@@ -1013,6 +1013,18 @@ public class MainActivity extends AppCompatActivity {
         ((FrameLayout) findViewById(android.R.id.content)).getChildAt(0).setFitsSystemWindows(!fullscreen);
     }
 
+    /** Back belongs to the NEXUS interface; a mouse's right button can arrive as Back and is left to X. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getKeyCode() == KEYCODE_BACK && nexusShell != null && !NexusMode.isClassic(this)
+                && !e.isFromSource(InputDevice.SOURCE_MOUSE)) {
+            if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled())
+                nexusShell.onBack();
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
     @Override
     public void onBackPressed() {
         if (nexusShell != null && !NexusMode.isClassic(this) && nexusShell.onBack())
