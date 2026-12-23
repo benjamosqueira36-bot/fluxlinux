@@ -18,14 +18,16 @@ import re,sys
 t=sys.argv[1]
 for n in re.findall(r"<node[^>]*>",sys.stdin.read()):
     m=re.search(r"text=\"([^\"]*)\"",n)
-    if m and m.group(1)==t:
+    if m and (m.group(1)==t or (t.endswith("*") and m.group(1).startswith(t[:-1]))):
         b=list(map(int,re.findall(r"\d+",re.search(r"bounds=\"([^\"]*)\"",n).group(1))))
         print((b[0]+b[2])//2,(b[1]+b[3])//2);break' "$1")
   [ -n "$c" ] || return 1
   echo "tap '$1' at $c"; adb shell input tap $c; sleep 4
 }
 MARK=/data/data/$PKG/files/home/.fluxlinux/setup_termux.done
+consent=
 for i in $(seq 1 15); do
+  [ -n "$consent" ] || { tap "I understand*" && consent=1; }
   tap "Wait"; tap "Close app"
   tap "Initialize Host" && break
   tap "Get Started" || tap "Continue" || tap "Next" || tap "Skip" || dump | grep -o 'text="[^"]\+"' | head -20
