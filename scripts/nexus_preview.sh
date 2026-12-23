@@ -49,6 +49,7 @@ adb shell input keyevent BACK; sleep 1
 node "Modo PC"; sleep 2; shot 8-pc
 adb shell cat $T/cmdlog | tee shots/comandos.txt
 adb shell cat $T/nexus-mode | tee -a shots/comandos.txt
+{ adb shell ls -laZ $T; adb logcat -d | grep "avc:" | grep -E "nexus|fluxlinux|fifo"; adb shell cat $T/nexus-queue; adb shell "su \$(stat -c %u /data/data/$P) sh -c 'mkfifo $T/f2 && ls -laZ $T/f2'"; } >shots/fifo.txt 2>&1
 adb logcat -d | grep -E "AndroidRuntime|FATAL|NEXUS|Nexus|MainActivity" | tail -60 >shots/log.txt
 adb shell wm density >>shots/log.txt; adb shell wm size >>shots/log.txt
 exit 0

@@ -194,6 +194,11 @@ class NexusModel(val activity: MainActivity, private val scope: CoroutineScope) 
                     } finally {
                         Os.close(fd)
                     }
+                }.recoverCatching { e ->
+                    // Some systems refuse FIFOs: queue in a plain file, which Linux polls.
+                    Log.w("Nexus", "FIFO: ${e.message}")
+                    check(ready) { "Linux is not running" }
+                    File(tmp, "nexus-queue").appendText(command + "\n")
                 }.onFailure { Log.w("Nexus", "send $command", it) }.isSuccess
             }
             if (!ok) {

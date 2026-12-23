@@ -4,12 +4,14 @@
 # The Android interface and this script share $NEXUS_DIR (the guest's /tmp):
 #   nexus-mode         "<tablet|pc> <sharp|smooth> <shell|classic>", written by Android
 #   nexus-cmd          commands from Android, one per line (FIFO)
+#   nexus-queue        the same commands, when Android cannot open the FIFO
 #   nexus-apps.tsv     id, name, categories, terminal
 #   nexus-windows.tsv  id, class, active, title
 NEXUS_DIR="${NEXUS_DIR:-/tmp}"
 APP_DIR="${NEXUS_APP_DIR:-/usr/share/applications}"
 MODE_FILE="$NEXUS_DIR/nexus-mode"
 CMD="$NEXUS_DIR/nexus-cmd"
+QUEUE="$NEXUS_DIR/nexus-queue"
 APPS="$NEXUS_DIR/nexus-apps.tsv"
 WINS="$NEXUS_DIR/nexus-windows.tsv"
 STATE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/nexus"
@@ -185,6 +187,16 @@ command_loop() {
   done
 }
 
+# Copies queued commands to the FIFO. Starts only once Android has used the queue.
+queue_loop() {
+  while :; do
+    if [ -s "$QUEUE" ]; then
+      mv -f "$QUEUE" "$QUEUE.run" && cat "$QUEUE.run" >&3
+    fi
+    sleep 0.4
+  done
+}
+
 watch_windows() {
   while ! tools; do sleep 3; done
   apply_mode
@@ -209,7 +221,7 @@ watch_windows() {
   done
 }
 
-rm -f "$CMD" "$WINS"
+rm -f "$CMD" "$WINS" "$QUEUE"
 mkfifo -m 600 "$CMD" || exit 1
 exec 3<>"$CMD"
 list_apps
@@ -221,7 +233,8 @@ command_loop &
 p1=$!
 watch_windows &
 p2=$!
-trap 'kill $p1 $p2 2>/dev/null; rm -f "$CMD" "$WINS"; exit 0' INT TERM HUP
+p3=
+trap 'kill $p1 $p2 $p3 2>/dev/null; rm -f "$CMD" "$WINS"; exit 0' INT TERM HUP
 read_mode
 last="$mode $quality $shell"
 n=0
@@ -230,11 +243,12 @@ while :; do
   sleep 2
   read_mode
   if [ "$mode $quality $shell" != "$last" ]; then last="$mode $quality $shell"; apply_mode; fi
+  if [ -z "$p3" ] && [ -s "$QUEUE" ]; then queue_loop & p3=$!; fi
   [ "$APP_DIR" -nt "$NEXUS_DIR/.nexus-apps.stamp" ] && list_apps
   n=$((n + 1))
   [ $((n % 8)) = 0 ] || continue
   have xprop && ! xprop -root _NET_SUPPORTING_WM_CHECK >/dev/null 2>&1 && break
   tools && list_windows p # titles change without an event
 done
-kill $p1 $p2 2>/dev/null
+kill $p1 $p2 $p3 2>/dev/null
 rm -f "$CMD" "$WINS"
